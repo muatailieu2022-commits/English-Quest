@@ -1,0 +1,5 @@
+{
+  "name": "English Quest",
+  "description": "A gamified English learning app for children aged 6-12, featuring daily challenges, rewards, and level progression.",
+  "requestFramePermissions": ["microphone"]
+}

@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        request.auth.token.email == "khongloxanh250517@gmail.com";
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll(['uid', 'name', 'points', 'role']) &&
+             data.uid is string &&
+             data.name is string && data.name.size() < 100 &&
+             data.points is number &&
+             data.role == 'student';
+    }
+
+    match /students/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isAuthenticated() && isValidStudent(request.resource.data) && 
+                    (request.resource.data.uid == request.auth.uid) &&
+                    (request.resource.data.role == 'student' || isAdmin());
+      allow update: if isAuthenticated() && isValidStudent(request.resource.data) &&
+                    (isOwner(userId) || isAdmin()) &&
+                    (request.resource.data.role == resource.data.role || isAdmin());
+    }
+    
+    match /daily_scores/{scoreId} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.student_id || isAdmin());
+      allow create: if isAuthenticated() && (request.resource.data.student_id == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "entities": {
+    "students": {
+      "title": "Student",
+      "description": "Student profile and progress data",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "name": { "type": "string" },
+        "age": { "type": "number" },
+        "grade": { "type": "string" },
+        "className": { "type": "string" },
+        "points": { "type": "number" },
+        "streak": { "type": "number" },
+        "lastCheckIn": { "type": "string", "format": "date-time" },
+        "level": { "type": "string" },
+        "rank": { "type": "string" },
+        "role": { "type": "string", "enum": ["student"] },
+        "totalCheckInDays": { "type": "number" },
+        "missedDays": { "type": "number" },
+        "attendanceRate": { "type": "number" },
+        "performance": { "type": "object" },
+        "history": { "type": "array" }
+      },
+      "required": ["uid", "name", "grade", "points", "role"]
+    },
+    "daily_scores": {
+      "title": "Daily Score",
+      "description": "Daily performance record for a student",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "student_id": { "type": "string" },
+        "dictation": { "type": "number" },
+        "pronunciation": { "type": "number" },
+        "grammar": { "type": "number" },
+        "science": { "type": "number" },
+        "daily_score": { "type": "number" },
+        "attendance": { "type": "string", "enum": ["present", "missed"] },
+        "penalty": { "type": "boolean" }
+      },
+      "required": ["date", "student_id", "daily_score"]
+    }
+  },
+  "firestore": {
+    "/students/{uid}": {
+      "schema": "students",
+      "description": "Student profiles"
+    },
+    "/daily_scores/{scoreId}": {
+      "schema": "daily_scores",
+      "description": "Daily score records"
+    }
+  }
+}
